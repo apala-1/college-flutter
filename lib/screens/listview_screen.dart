@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:flutter_for_college/models/students_model.dart';
 import 'output_screen.dart';
 
 class ListViewScreen extends StatefulWidget {
@@ -14,6 +15,8 @@ class _ListViewScreenState extends State<ListViewScreen> {
   final _lnameController = TextEditingController();
 
   String? _selectedCity;
+
+  final List<StudentModel> _lstStudents = [];
 
   // To display list of cities in dropdown
   final List<DropdownMenuItem<String>> _cities = [
@@ -34,7 +37,6 @@ class _ListViewScreenState extends State<ListViewScreen> {
     return Scaffold(
       appBar: AppBar(
         title: const Text('ListView'),
-        backgroundColor: Theme.of(context).colorScheme.inversePrimary,
       ),
       body: SingleChildScrollView(
         padding: const EdgeInsets.all(20.0),
@@ -113,16 +115,25 @@ class _ListViewScreenState extends State<ListViewScreen> {
                       onPressed: () {
                         if (_formKey.currentState!.validate()) {
                           //Add student code goes here
+                          StudentModel student = StudentModel(
+                            fname: _fnameController.text,
+                            lname: _lnameController.text,
+                            city: _selectedCity!,
+                          );
+
+                          setState(() {
+                            _lstStudents.add(student);
+                          });
                         }
                       },
                       icon: const Icon(Icons.add),
-                      label: const Text('Add Student'),
+                      label: const Text('Add Student', style: TextStyle(fontFamily: 'OpenSans Bold'),),
                       style: ElevatedButton.styleFrom(
                         padding: const EdgeInsets.symmetric(vertical: 15),
                         shape: RoundedRectangleBorder(
                           borderRadius: BorderRadius.circular(12),
                         ),
-                        backgroundColor: Colors.blue,
+                        backgroundColor: Color.fromARGB(255, 240, 147, 237),
                         foregroundColor: Colors.white,
                       ),
                     ),
@@ -134,7 +145,7 @@ class _ListViewScreenState extends State<ListViewScreen> {
                         Navigator.push(
                           context,
                           MaterialPageRoute(
-                            builder: (context) => const OutputScreen(),
+                            builder: (context) => OutputScreen(lstStudents: _lstStudents),
                           ),
                         );
                       },
@@ -145,7 +156,6 @@ class _ListViewScreenState extends State<ListViewScreen> {
                         shape: RoundedRectangleBorder(
                           borderRadius: BorderRadius.circular(12),
                         ),
-                        backgroundColor: Colors.orange,
                         foregroundColor: Colors.white,
                       ),
                     ),
@@ -153,11 +163,44 @@ class _ListViewScreenState extends State<ListViewScreen> {
                 ],
               ),
               const SizedBox(height: 40),
-              Text(
-                "No Data",
-                textAlign: TextAlign.center,
-                style: TextStyle(fontSize: 24, color: Colors.grey.shade400),
-              ),
+              if (_lstStudents.isNotEmpty) ...{
+                ListView.builder(
+                  shrinkWrap: true,
+                  physics: const NeverScrollableScrollPhysics(),
+                  itemCount: _lstStudents.length,
+                  itemBuilder: (context, index) {
+                    final student = _lstStudents[index];
+                    return Card(
+                      margin: const EdgeInsets.symmetric(vertical: 8),
+                      child: ListTile(
+                        leading: CircleAvatar(
+                          child: Text(student.fname[0].toUpperCase()),
+                        ),
+                        title: Text('${student.fname} ${student.lname}'),
+                        subtitle: Text(student.city),
+                        trailing: Wrap(
+                          spacing: 12,
+                          children: [
+                            IconButton(
+                              onPressed: (){
+                                setState(() {
+                                  _lstStudents.removeAt(index);
+                                });
+                              },
+                              icon: const Icon(Icons.delete, color: Colors.red),
+                            )
+                          ],
+                        ),
+                      ),
+                    );
+                  })
+              } else ...{
+                Text(
+                  'No Data',
+                  textAlign: TextAlign.center,
+                  style: TextStyle(fontSize: 24, color: Colors.grey.shade400),
+                ),
+              }
             ],
           ),
         ),
